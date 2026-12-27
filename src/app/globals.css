@@ -9,6 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-heading: var(--font-heading);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-marigold: var(--marigold);
   --color-marigold-foreground: var(--marigold-foreground);
   --color-success: var(--success);
@@ -70,6 +72,8 @@
   --border: #e2e1e8;
   --input: #e2e1e8;
   --ring: #3f2163;
+  --brand: #3f2163;
+  --brand-foreground: #ffffff;
   --marigold: #ffb81c;
   --marigold-foreground: #1d1729;
   --success: #0f7b4f;
@@ -91,37 +95,43 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #14101c;
+  --foreground: #f3f1f7;
+  --card: #1e182a;
+  --card-foreground: #f3f1f7;
+  --popover: #1e182a;
+  --popover-foreground: #f3f1f7;
+  --primary: #cbb2f0;
+  --primary-foreground: #1d1729;
+  --secondary: #2b2439;
+  --secondary-foreground: #f3f1f7;
+  --muted: #2b2439;
+  --muted-foreground: #ada5bc;
+  --accent: #2b2439;
+  --accent-foreground: #f3f1f7;
+  --destructive: #ff8a80;
+  --border: #3a324b;
+  --input: #3a324b;
+  --ring: #cbb2f0;
+  --brand: #2c1948;
+  --brand-foreground: #ffffff;
+  --marigold: #ffb81c;
+  --marigold-foreground: #1d1729;
+  --success: #4cc38a;
+  --success-foreground: #0b2417;
+  --chart-1: #cbb2f0;
+  --chart-2: #ffb81c;
+  --chart-3: #4cc38a;
+  --chart-4: #8a6bb0;
+  --chart-5: #ada5bc;
+  --sidebar: #1e182a;
+  --sidebar-foreground: #f3f1f7;
+  --sidebar-primary: #cbb2f0;
+  --sidebar-primary-foreground: #1d1729;
+  --sidebar-accent: #2b2439;
+  --sidebar-accent-foreground: #f3f1f7;
+  --sidebar-border: #3a324b;
+  --sidebar-ring: #cbb2f0;
 }
 
 @layer base {
@@ -133,5 +143,51 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Price tag shapes. --tag-point sets how long the pointed end is. */
+@utility tag-left {
+  clip-path: polygon(
+    var(--tag-point) 0,
+    100% 0,
+    100% 100%,
+    var(--tag-point) 100%,
+    0 50%
+  );
+}
+
+@utility tag-top {
+  clip-path: polygon(
+    50% 0,
+    100% var(--tag-point),
+    100% 100%,
+    0 100%,
+    0 var(--tag-point)
+  );
+}
+
+/* Day/night change: the new theme opens as a circle from the toggle button.
+   ThemeToggle.tsx sets --toggle-x and --toggle-y. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 600ms ease-in-out;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--toggle-x) var(--toggle-y));
+  }
+  to {
+    clip-path: circle(150% at var(--toggle-x) var(--toggle-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
   }
 }
