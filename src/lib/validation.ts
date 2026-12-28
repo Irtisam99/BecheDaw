@@ -93,3 +93,42 @@ export function validateListing(values: {
 
   return errors;
 }
+
+const phonePattern = /^(\+?88)?01[3-9]\d{8}$/; // a mobile number in Bangladesh
+
+export function validateCheckout(values: {
+  name: string;
+  phone: string;
+  address: string;
+}) {
+  const errors: FormErrors = {};
+
+  if (values.name.trim().length < 2) {
+    errors.name = "Enter the name of the person who gets the parcel";
+  }
+  if (!phonePattern.test(values.phone.trim())) {
+    errors.phone = "Enter a number like 01712345678";
+  }
+  if (values.address.trim().length < 10) {
+    errors.address = "Enter the house, road, area and city";
+  }
+
+  return errors;
+}
+
+export function validateContact(values: {
+  name: string;
+  email: string;
+  message: string;
+}) {
+  const errors: FormErrors = {};
+
+  if (values.name.trim().length < 2) errors.name = "Enter your name";
+  const emailError = checkEmail(values.email);
+  if (emailError) errors.email = emailError;
+  if (values.message.trim().length < 10) {
+    errors.message = "Use at least 10 letters";
+  }
+
+  return errors;
+}

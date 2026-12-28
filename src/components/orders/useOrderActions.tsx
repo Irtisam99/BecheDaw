@@ -17,6 +17,8 @@ export const canReview = (order: AnyOrder) =>
   order.status === "delivered" && !order.review;
 export const canCancel = (order: AnyOrder) =>
   order.status === "pending" && ["unpaid", "failed"].includes(order.paymentStatus);
+// Paying is possible for as long as cancelling is.
+export const canPay = canCancel;
 export const canRefund = (order: AnyOrder) =>
   order.paymentStatus === "paid" && !order.refundStatus;
 

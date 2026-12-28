@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 type OrderJourneyProps = {
   order: {
     status: OrderStatus;
+    paymentStatus?: string;
     createdAt: string;
     shippedAt?: string;
     deliveredAt?: string;
@@ -33,7 +34,9 @@ export default function OrderJourney({ order }: OrderJourneyProps) {
       <p className="rounded-lg bg-muted px-4 py-3">
         {order.status === "refunded"
           ? "This order was refunded. The journey ends here."
-          : "This order was cancelled before it was paid."}
+          : order.paymentStatus === "paid"
+            ? "This order was cancelled. The buyer gets the money back."
+            : "This order was cancelled before it was paid."}
       </p>
     );
   }

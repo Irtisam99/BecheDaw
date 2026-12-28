@@ -28,6 +28,9 @@ export default function SaleSheet({
   onClose,
   action,
 }: SaleSheetProps) {
+  // The number from the checkout is better than the one in the profile.
+  const phone = sale?.shippingPhone ?? sale?.buyer?.phone;
+
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full! overflow-y-auto p-6 text-base sm:max-w-lg!">
@@ -64,10 +67,12 @@ export default function SaleSheet({
             )}
 
             <section>
-              <h3 className="font-heading text-lg font-bold">Send it to</h3>
+              <h3 className="font-heading text-lg font-bold">
+                {sale.status === "pending" ? "Not paid yet" : "Send it to"}
+              </h3>
               <div className="mt-3 space-y-3">
                 <PersonCell
-                  name={sale.buyer?.name}
+                  name={sale.shippingName ?? sale.buyer?.name}
                   image={sale.buyer?.profileImage}
                 />
                 {sale.shippingAddress && (
@@ -76,9 +81,9 @@ export default function SaleSheet({
                     {sale.shippingAddress}
                   </p>
                 )}
-                {sale.buyer?.phone && (
-                  <ContactLink icon={Phone} href={`tel:${sale.buyer.phone}`}>
-                    {sale.buyer.phone}
+                {phone && (
+                  <ContactLink icon={Phone} href={`tel:${phone}`}>
+                    {phone}
                   </ContactLink>
                 )}
                 {sale.buyer?.email && (

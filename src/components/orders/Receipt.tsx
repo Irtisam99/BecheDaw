@@ -30,6 +30,7 @@ export default function Receipt({ order }: { order: OrderDetails }) {
           <p className="font-bold">Buyer</p>
           <p>{buyer?.name ?? "Deleted account"}</p>
           <p>{buyer?.email}</p>
+          <p>{order.shippingPhone}</p>
           <p>{order.shippingAddress}</p>
         </div>
         <div>

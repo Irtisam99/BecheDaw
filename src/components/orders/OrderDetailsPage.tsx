@@ -10,17 +10,19 @@ import PersonCell from "@/components/dashboard/PersonCell";
 import StatusTag from "@/components/dashboard/StatusTag";
 import Thumb from "@/components/dashboard/Thumb";
 import Stars from "@/components/shared/Stars";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApi } from "@/hooks/useApi";
 import { getConditionName } from "@/lib/conditions";
 import { formatDate, formatMoney, shortId } from "@/lib/format";
 import type { OrderDetails } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import ContactLink from "./ContactLink";
 import OrderJourney from "./OrderJourney";
 import Receipt, { printReceipt } from "./Receipt";
 import {
   canCancel,
+  canPay,
   canReceive,
   canRefund,
   canReview,
@@ -125,6 +127,14 @@ function Details({ order, actions }: DetailsProps) {
         <Panel title="What next?">
           <NextStep order={order} />
           <div className="mt-4 space-y-2.5">
+            {canPay(order) && (
+              <Link
+                href={`/checkout/${order.listingId}`}
+                className={cn(buttonVariants(), buttonClass)}
+              >
+                Pay now
+              </Link>
+            )}
             {canReceive(order) && (
               <Button onClick={() => actions.receive(order)} className={buttonClass}>
                 Mark as delivered
@@ -208,7 +218,14 @@ function Details({ order, actions }: DetailsProps) {
             {order.shippingAddress && (
               <p className="mt-4 flex gap-2.5">
                 <MapPin className="mt-1 size-4 shrink-0 text-primary" />
-                {order.shippingAddress}
+                <span className="min-w-0 wrap-anywhere">
+                  {order.shippingName && (
+                    <span className="block font-medium">
+                      {order.shippingName}, {order.shippingPhone}
+                    </span>
+                  )}
+                  {order.shippingAddress}
+                </span>
               </p>
             )}
           </div>
@@ -224,7 +241,9 @@ function Details({ order, actions }: DetailsProps) {
 function NextStep({ order }: { order: OrderDetails }) {
   let text = "";
 
-  if (order.refundStatus === "requested") {
+  if (order.status === "cancelled" && order.paymentStatus === "paid") {
+    text = "The item was gone before your payment arrived. You get your money back.";
+  } else if (order.refundStatus === "requested") {
     text = "You asked for a refund. An admin will decide about it soon.";
   } else if (order.status === "pending") {
     text = "This order is not paid yet.";

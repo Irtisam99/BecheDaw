@@ -12,7 +12,13 @@ import { useList } from "@/hooks/useList";
 import { formatDate, formatMoney, shortId } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { canCancel, canReceive, canReview, useOrderActions } from "./useOrderActions";
+import {
+  canCancel,
+  canPay,
+  canReceive,
+  canReview,
+  useOrderActions,
+} from "./useOrderActions";
 
 const viewOptions = [
   { value: "", name: "All" },
@@ -130,6 +136,14 @@ export default function PurchasesTable({
                   >
                     Review
                   </Button>
+                )}
+                {canPay(order) && (
+                  <Link
+                    href={`/checkout/${order.listingId}`}
+                    className={cn(buttonVariants(), "h-10 px-3.5 text-base")}
+                  >
+                    Pay now
+                  </Link>
                 )}
                 {canCancel(order) && (
                   <Button
