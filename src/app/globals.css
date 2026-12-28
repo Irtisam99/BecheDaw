@@ -191,3 +191,10 @@
     animation: none;
   }
 }
+
+/* Printing an order: hide the website and show only the receipt. */
+@media print {
+  body:has(> .receipt) > :not(.receipt) {
+    display: none !important;
+  }
+}
