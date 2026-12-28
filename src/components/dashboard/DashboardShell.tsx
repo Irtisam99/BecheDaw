@@ -11,7 +11,12 @@ import UserMenu from "@/components/layout/UserMenu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { User } from "@/lib/auth";
-import { type DashboardRole, dashboardLinks } from "./dashboardLinks";
+import {
+  type DashboardRole,
+  getDashboardLinks,
+  isOpenLink,
+} from "./dashboardLinks";
+import NotificationBell from "./NotificationBell";
 import SidebarNav from "./SidebarNav";
 
 type DashboardShellProps = {
@@ -28,7 +33,8 @@ export default function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const currentLink = dashboardLinks[role].find((link) => link.href === pathname);
+  const links = getDashboardLinks(role, user);
+  const currentLink = links.find((link) => isOpenLink(pathname, link.href));
 
   return (
     <div className="flex min-h-dvh flex-1">
@@ -37,7 +43,7 @@ export default function DashboardShell({
         <div className="px-2">
           <Logo />
         </div>
-        <SidebarNav role={role} id="desktop" />
+        <SidebarNav links={links} id="desktop" />
         <WebsiteLink />
       </aside>
 
@@ -65,7 +71,7 @@ export default function DashboardShell({
                 <Logo />
               </div>
               <SidebarNav
-                role={role}
+                links={links}
                 id="phone"
                 onNavigate={() => setIsMenuOpen(false)}
               />
@@ -78,6 +84,7 @@ export default function DashboardShell({
           </h1>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <NotificationBell key={pathname} />
             <ThemeToggle />
             <UserMenu user={user} />
           </div>

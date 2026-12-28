@@ -4,22 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { type DashboardRole, dashboardLinks } from "./dashboardLinks";
+import { type getDashboardLinks, isOpenLink } from "./dashboardLinks";
 
 type SidebarNavProps = {
-  role: DashboardRole;
+  links: ReturnType<typeof getDashboardLinks>;
   id: string; // the desktop and phone menus need different names
   onNavigate?: () => void;
 };
 
 // The links in the sidebar. The marigold price tag slides to the open page.
-export default function SidebarNav({ role, id, onNavigate }: SidebarNavProps) {
+export default function SidebarNav({ links, id, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-1">
-      {dashboardLinks[role].map((link) => {
-        const active = pathname === link.href;
+      {links.map((link) => {
+        const active = isOpenLink(pathname, link.href);
 
         return (
           <Link
