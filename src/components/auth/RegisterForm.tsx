@@ -93,10 +93,11 @@ export default function RegisterForm({ initialRole, next }: RegisterFormProps) {
 
     toast.success(
       role === "seller"
-        ? "Account created. You can sell after an admin approves you."
+        ? "Account created. Tell us about your shop, then an admin checks it."
         : "Account created. Happy shopping!"
     );
-    router.push(next);
+    // A new seller goes to the form for their shop, if no other page is waiting.
+    router.push(role === "seller" && next === "/" ? "/dashboard/seller" : next);
   };
 
   // Google does not know the role, so we send it along with "additionalData".

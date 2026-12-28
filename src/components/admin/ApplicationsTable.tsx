@@ -45,7 +45,7 @@ export default function ApplicationsTable() {
         list={{ ...list, isFiltered: list.text !== "" || status !== "pending" }}
         empty={{
           title: "Nothing to review",
-          text: "New applications from buyers will show up here.",
+          text: "New applications will show up here.",
         }}
         columns={[
           {
@@ -101,7 +101,7 @@ export default function ApplicationsTable() {
                   onReject={() =>
                     ask({
                       title: `Reject ${item.businessName}?`,
-                      text: "They stay a buyer and get a message about it.",
+                      text: "They get a message about it. They can still buy, and they can apply again.",
                       button: "Reject application",
                       path: `/seller-applications/${item._id}`,
                       method: "PATCH",

@@ -10,8 +10,12 @@ import { formatDate } from "@/lib/format";
 import type { SellerApplication } from "@/lib/types";
 import ApplicationForm from "./ApplicationForm";
 
+// An admin can also reject a new seller who did not send an application.
+type BecomeSellerProps = { isRejected?: boolean };
+
 // Shows the form, or the answer to an application that was sent before.
-export default function BecomeSeller() {
+// Buyers see it on "Become a Seller", new sellers see it in their dashboard.
+export default function BecomeSeller({ isRejected = false }: BecomeSellerProps) {
   const { data, error, isLoading, reload } =
     useApi<SellerApplication | null>("/seller-applications/mine");
   const [isTryingAgain, setIsTryingAgain] = useState(false);
@@ -34,12 +38,13 @@ export default function BecomeSeller() {
 
   // After an approval the server makes this person a seller. If they became a
   // buyer again later, they can apply again with the form.
-  if (data?.status === "rejected" && !isTryingAgain) {
+  const wasRejected = data ? data.status === "rejected" : isRejected;
+  if (wasRejected && !isTryingAgain) {
     return (
       <StatusScreen
         tag="Not approved"
         title="Your application was not approved"
-        text="Check that your document is easy to read, and tell more about what you want to sell. Then try again."
+        text="You can still buy. To sell, check that your document is easy to read and tell more about what you want to sell. Then try again."
       >
         <Button
           onClick={() => setIsTryingAgain(true)}
