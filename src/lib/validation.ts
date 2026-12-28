@@ -1,4 +1,4 @@
-// Simple checks for the login and register forms.
+// Simple checks for our forms.
 // Each validate function returns an object like { email: "Enter your email" }.
 // An empty object means there are no mistakes.
 
@@ -58,6 +58,37 @@ export function validateRegister(values: {
   if (!values.password) errors.password = "Create a password";
   else if (!isStrongPassword(values.password)) {
     errors.password = "Your password is missing a rule below";
+  }
+
+  return errors;
+}
+
+export function validateListing(values: {
+  photos: number;
+  title: string;
+  description: string;
+  hasCategory: boolean;
+  condition: string;
+  price: string;
+  location: string;
+}) {
+  const errors: FormErrors = {};
+
+  if (values.photos === 0) errors.images = "Add at least 1 photo";
+  if (values.title.trim().length < 5) {
+    errors.title = "Use at least 5 letters for the title";
+  }
+  if (values.description.trim().length < 20) {
+    errors.description = "Use at least 20 letters for the description";
+  }
+  if (!values.hasCategory) errors.categoryId = "Choose a category";
+  if (!values.condition) errors.condition = "Choose a condition";
+  if (!Number(values.price)) errors.price = "Enter a price";
+  else if (Number(values.price) > 10_000_000) {
+    errors.price = "The price is too high";
+  }
+  if (values.location.trim().length < 3) {
+    errors.location = "Enter an area and a city";
   }
 
   return errors;
