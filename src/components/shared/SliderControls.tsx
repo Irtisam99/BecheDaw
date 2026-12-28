@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // Tells which slide is open, and how many there are.
 // useSyncExternalStore is React's way to read a value that lives outside of
 // React. Here it lives in Embla, the library behind the shadcn carousel.
-function useSlide(api: CarouselApi) {
+export function useSlide(api: CarouselApi) {
   const value = useSyncExternalStore(
     (onChange) => {
       api?.on("select", onChange).on("reInit", onChange);
