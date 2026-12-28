@@ -8,8 +8,8 @@ Buying used things in social media groups is risky: nobody checks the sellers, s
 
 ## Links
 
-- **Live site:** ADD_LIVE_SITE_LINK
-- **Live API:** ADD_LIVE_API_LINK
+- **Live site:** https://bechedaw-red.vercel.app
+- **Live API:** https://bechedaw-server-one.vercel.app
 - **Server repository:** https://github.com/Irtisam99/BecheDaw-Server
 
 ## Test logins
