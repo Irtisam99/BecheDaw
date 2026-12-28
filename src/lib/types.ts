@@ -59,6 +59,29 @@ export type Listing = {
   createdAt: string;
 };
 
+// What a listing card on the website shows
+export type ListingCardData = Pick<
+  Listing,
+  | "_id"
+  | "title"
+  | "description"
+  | "images"
+  | "price"
+  | "condition"
+  | "location"
+  | "category"
+>;
+
+export type PopularCategory = Category & { listingCount: number };
+
+export type Testimonial = {
+  _id: string;
+  rating: number;
+  comment: string;
+  reviewer?: { name: string; profileImage?: string | null };
+  listing?: { title: string };
+};
+
 export type Order = {
   _id: string;
   amount: number;

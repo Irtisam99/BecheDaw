@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Star, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import DataTable from "@/components/dashboard/DataTable";
 import PersonCell from "@/components/dashboard/PersonCell";
 import SearchInput from "@/components/dashboard/SearchInput";
 import SelectFilter from "@/components/dashboard/SelectFilter";
+import Stars from "@/components/shared/Stars";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/hooks/useAction";
 import { useList } from "@/hooks/useList";
 import { formatDate } from "@/lib/format";
 import type { Review } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 const ratingOptions = [
   { value: "", name: "Every rating" },
@@ -105,23 +105,5 @@ export default function ReviewsTable() {
       />
       {dialog}
     </div>
-  );
-}
-
-function Stars({ rating }: { rating: number }) {
-  return (
-    <span role="img" aria-label={`${rating} of 5 stars`} className="flex">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          className={cn(
-            "size-4",
-            star <= rating
-              ? "fill-marigold text-marigold"
-              : "text-muted-foreground/40"
-          )}
-        />
-      ))}
-    </span>
   );
 }
