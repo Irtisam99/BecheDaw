@@ -6,6 +6,7 @@ import ActionTags from "@/components/dashboard/ActionTags";
 import BarList from "@/components/dashboard/BarList";
 import { ErrorMessage } from "@/components/dashboard/Messages";
 import MoneyPanel from "@/components/dashboard/MoneyPanel";
+import MonthChart from "@/components/dashboard/MonthChart";
 import Panel from "@/components/dashboard/Panel";
 import RecentOrders from "@/components/dashboard/RecentOrders";
 import StatCard from "@/components/dashboard/StatCard";
@@ -17,7 +18,6 @@ import { useApi } from "@/hooks/useApi";
 import { formatMoney } from "@/lib/format";
 import type { SellerStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import OrdersChart from "./OrdersChart";
 
 export default function Overview() {
   const { data, error, reload } = useApi<SellerStats>("/stats/seller");
@@ -98,7 +98,13 @@ export default function Overview() {
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Panel title="Orders by month" className="xl:col-span-2">
-          <OrdersChart monthly={data.monthly} />
+          <MonthChart
+            name="Orders"
+            months={data.monthly.map(({ month, orders }) => ({
+              month,
+              count: orders,
+            }))}
+          />
         </Panel>
         <Panel title="Listings by status">
           <BarList

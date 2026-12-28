@@ -5,6 +5,7 @@ import ActionTags from "@/components/dashboard/ActionTags";
 import BarList from "@/components/dashboard/BarList";
 import { ErrorMessage } from "@/components/dashboard/Messages";
 import MoneyPanel from "@/components/dashboard/MoneyPanel";
+import MonthChart from "@/components/dashboard/MonthChart";
 import Panel from "@/components/dashboard/Panel";
 import PersonCell from "@/components/dashboard/PersonCell";
 import StatCard from "@/components/dashboard/StatCard";
@@ -146,6 +147,15 @@ export default function Overview() {
               { name: "Approved", count: applicationStatuses.approved ?? 0 },
               { name: "Rejected", count: applicationStatuses.rejected ?? 0 },
             ]}
+          />
+          <h3 className="mt-6 font-medium">Sellers approved by month</h3>
+          <MonthChart
+            name="Sellers approved"
+            className="h-40"
+            months={data.monthly.map(({ month, approvals }) => ({
+              month,
+              count: approvals,
+            }))}
           />
         </Panel>
       </div>

@@ -7,19 +7,26 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { formatMonth } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
-const config = { orders: { label: "Orders", color: "var(--chart-1)" } };
+type MonthChartProps = {
+  name: string; // what we count, like "Orders"
+  months: { month: string; count: number }[];
+  className?: string; // the height of the chart
+};
 
-type OrdersChartProps = { monthly: { month: string; orders: number }[] };
-
-// How many orders came in, for each of the last 6 months
-export default function OrdersChart({ monthly }: OrdersChartProps) {
+// One bar for each of the last 6 months
+export default function MonthChart({
+  name,
+  months,
+  className = "h-64",
+}: MonthChartProps) {
   return (
     <ChartContainer
-      config={config}
-      className="mt-4 aspect-auto h-64 w-full text-sm"
+      config={{ count: { label: name, color: "var(--chart-1)" } }}
+      className={cn("mt-4 aspect-auto w-full text-sm", className)}
     >
-      <BarChart data={monthly} margin={{ left: 0, right: 0 }}>
+      <BarChart data={months} margin={{ left: 0, right: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" />
         <XAxis
           dataKey="month"
@@ -30,6 +37,7 @@ export default function OrdersChart({ monthly }: OrdersChartProps) {
         />
         <YAxis
           allowDecimals={false}
+          tickCount={4} // few enough to fit in a low chart
           tickLine={false}
           axisLine={false}
           width={32}
@@ -42,8 +50,8 @@ export default function OrdersChart({ monthly }: OrdersChartProps) {
           }
         />
         <Bar
-          dataKey="orders"
-          fill="var(--color-orders)"
+          dataKey="count"
+          fill="var(--color-count)"
           radius={[4, 4, 0, 0]}
           barSize={28}
         />
