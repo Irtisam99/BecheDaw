@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
 import { companyLinks, quickLinks } from "@/lib/links";
+import { site } from "@/lib/site";
 import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
 
@@ -61,17 +62,17 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-brand-foreground/80">
               <li className="flex items-center gap-3">
                 <Mail className="size-4 text-marigold" />
-                <a href="mailto:support@example.com" className="hover:text-marigold">
-                  support@example.com
+                <a href={`mailto:${site.email}`} className="hover:text-marigold">
+                  {site.email}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="size-4 text-marigold" />
-                +880 1XXX-XXXXXX
+                {site.phone}
               </li>
               <li className="flex items-center gap-3">
                 <MapPin className="size-4 text-marigold" />
-                Dhaka, Bangladesh
+                {site.place}
               </li>
             </ul>
 
