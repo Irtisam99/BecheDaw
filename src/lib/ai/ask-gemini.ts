@@ -1,11 +1,20 @@
-import { GoogleGenAI, type Interactions } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { getConditionName } from "../conditions";
 import { getPublicData } from "../public-api";
 import type { Category, ChatMessage, ListingCardData } from "../types";
 import { searchListings, searchListingsTool } from "./search-listings";
 import { WEBSITE_CONTEXT } from "./website-context";
 
-const MAX_SEARCHES = 3; // for one question
+// Google's free models are often busy, so there is always a next one to ask.
+// The last one is the smartest, but it is only free for 20 requests a day.
+const MODELS = [
+  process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.8-flash",
+];
+const BREAK = 2 * 60_000; // a busy model goes to the end of the line for 2 minutes
+const busyUntil = new Map<string, number>(); // model -> when its break is over
+
 const MAX_CARDS = 4; // items under one answer
 
 const getInstructions = (categories: Category[]) => `
@@ -13,7 +22,7 @@ You are the Bechedaw Assistant, the friendly helper of the website Bechedaw.
 
 How to answer:
 - Use only the website information below and the results of search_listings.
-- If the answer is not there, say that you don't know and send the visitor to the Contact page.
+- If a question about the website is not answered there, say that you don't know and send the visitor to the Contact page.
 - Never invent items, prices, availability, rules, fees or contact information.
 - Reply in the language of the visitor: Bangla when they write Bangla, English when they write English.
 - Keep it short: one to four simple sentences. Plain text only, no markdown and no links.
@@ -21,8 +30,9 @@ How to answer:
 - You can't see orders, payments or accounts, and you can't buy or change anything. For those, send the visitor to their dashboard.
 
 How to recommend items:
-- When someone wants to buy something or asks if you have it, always use search_listings first, also when you searched before.
-- If nothing is found, search once more with another word or with fewer filters. Then say honestly what does not fit, like a higher price or another city.
+- When someone wants to buy something or asks if you have it, always use search_listings first, also when you searched before. For other questions, don't search.
+- If only something close is found, say honestly what does not fit, like a higher price or another city.
+- If nothing is found, say that nobody is selling this right now, and that new items come in often. Don't send the visitor to the Contact page for this.
 - Recommend at most ${MAX_CARDS} items, and only items that fit. Name each one with its price.
 - The visitor sees a card with a photo for each item. To show the cards, end your answer with one last line that has the ids of the items: ITEMS: id1, id2
 - Never write an id anywhere else.
@@ -63,11 +73,48 @@ function readAnswer(text: string, found: Map<string, ListingCardData>) {
   return { content, listings };
 }
 
-export async function askGemini(messages: ChatMessage[]) {
+// Sends one request to Gemini. When a model does not answer, we ask the next.
+async function callGemini(question: string, categories: Category[], canSearch: boolean) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing in .env");
-
   const ai = new GoogleGenAI({ apiKey });
+
+  const isBusy = (model: string) => (busyUntil.get(model) ?? 0) > Date.now();
+  const line = [
+    ...MODELS.filter((model) => !isBusy(model)),
+    ...MODELS.filter(isBusy),
+  ];
+  let lastError: unknown;
+
+  for (const model of line) {
+    try {
+      return await ai.interactions.create(
+        {
+          model,
+          system_instruction: getInstructions(categories),
+          input: question,
+          store: false, // Google does not keep the conversation
+          tools: canSearch ? [searchListingsTool] : undefined,
+          generation_config: {
+            max_output_tokens: 2000, // Gemini's hidden thinking counts too
+            thinking_level: "low",
+          },
+        },
+        {
+          timeout_ms: 8_000, // stop waiting after 8 seconds
+          retries: { strategy: "none" }, // the next model is our second try
+        }
+      );
+    } catch (error) {
+      console.error(`${model}:`, error instanceof Error ? error.message : error);
+      busyUntil.set(model, Date.now() + BREAK);
+      lastError = error;
+    }
+  }
+  throw lastError; // no model could answer
+}
+
+export async function askGemini(messages: ChatMessage[]) {
   const categories = (await getPublicData<Category[]>("/categories")) ?? [];
   const found = new Map<string, ListingCardData>();
 
@@ -76,49 +123,22 @@ export async function askGemini(messages: ChatMessage[]) {
       role === "user" ? `Visitor: ${content}` : `Assistant: ${content}`
     )
     .join("\n\n");
-  const input: Interactions.Step[] = [
-    { type: "user_input", content: [{ type: "text", text: conversation }] },
-  ];
 
-  // Gemini either answers, or asks for a search. After a search we send the
-  // results back and ask again.
-  for (let searches = 0; searches <= MAX_SEARCHES; searches++) {
-    const result = await ai.interactions.create(
-      {
-        model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-        system_instruction: getInstructions(categories),
-        input,
-        store: false, // Google does not keep the conversation
-        tools: [searchListingsTool],
-        generation_config: {
-          max_output_tokens: 2000, // Gemini's hidden thinking counts too
-          thinking_level: "low",
-          // The last time it must answer with what it has.
-          tool_choice: searches === MAX_SEARCHES ? "none" : "auto",
-        },
-      },
-      {
-        timeout_ms: 20_000, // stop waiting after 20 seconds
-        retries: { strategy: "attempt-count-backoff", maxRetries: 1 },
-      }
-    );
+  // 1. Gemini reads the question. It answers, or it asks us for a search.
+  const first = await callGemini(conversation, categories, true);
+  const calls = first.steps.filter((step) => step.type === "function_call");
+  if (calls.length === 0) return readAnswer(first.output_text ?? "", found);
 
-    const calls = result.steps.filter((step) => step.type === "function_call");
-    if (calls.length === 0) return readAnswer(result.output_text ?? "", found);
-
-    input.push(...result.steps);
-    for (const call of calls) {
-      const listings = await searchListings(call.arguments, categories);
-      listings.forEach((listing) => found.set(listing._id, listing));
-      input.push({
-        type: "function_result",
-        name: call.name,
-        call_id: call.id,
-        result: [
-          { type: "text", text: JSON.stringify(listings.map(describeListing)) },
-        ],
-      });
-    }
+  // 2. We search our own items, and Gemini writes the answer with the results.
+  for (const call of calls) {
+    const listings = await searchListings(call.arguments, categories);
+    listings.forEach((listing) => found.set(listing._id, listing));
   }
-  throw new Error("Gemini did not finish its answer");
+  const results = JSON.stringify([...found.values()].map(describeListing));
+  const second = await callGemini(
+    `${conversation}\n\nResults of search_listings: ${results}\n\nAnswer the last message of the visitor.`,
+    categories,
+    false
+  );
+  return readAnswer(second.output_text ?? "", found);
 }

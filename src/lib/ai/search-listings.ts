@@ -62,6 +62,16 @@ export async function searchListings(
   );
   if (category) params.set("category", category._id);
 
+  const items = await getListings(params);
+  const search = params.get("search");
+  if (items.length > 0 || !search) return items;
+
+  // Nothing fits exactly. Look for the same thing with any price and place, so
+  // the assistant can at least offer something close.
+  return getListings(new URLSearchParams({ search }));
+}
+
+async function getListings(params: URLSearchParams) {
   const page = await getPublicData<Page<ListingCardData>>(`/listings?${params}`);
   if (!page) throw new Error("Our server did not answer the search");
   return page.items;

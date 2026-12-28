@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import ChatListing from "./ChatListing";
 
 const questions = [
-  "Find a used phone under ৳30,000",
+  "Show me something under ৳5,000",
   "What does \"Like new\" mean?",
   "How do I choose a good price for my item?",
   "How do I become a seller?",
