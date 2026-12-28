@@ -27,7 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${headingFont.variable} ${bodyFont.variable} h-full scroll-pt-28 antialiased`}
+      data-scroll-behavior="smooth" // tells Next.js that we use smooth scrolling
+      className={`${headingFont.variable} ${bodyFont.variable} h-full scroll-pt-28 motion-safe:scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
