@@ -1,12 +1,14 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth, type User } from "./auth";
+import { getAuth, type User } from "./auth";
 
 // "cache" means: ask the database only once, even if two layouts need it.
-const getSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() })
-);
+export const getSession = cache(async () => {
+  const visitor = await headers(); // first, so Next.js never does this while building
+  const auth = await getAuth();
+  return auth.api.getSession({ headers: visitor });
+});
 
 // For a page that every logged in person can open.
 // A visitor logs in first, and then comes back to "path".

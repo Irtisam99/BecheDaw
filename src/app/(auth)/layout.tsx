@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import MotionProvider from "@/components/layout/MotionProvider";
-import { auth } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 
 // Login and Register live here. They have no navbar or footer,
 // so the visitor can focus on the form.
@@ -11,7 +10,7 @@ export default async function AuthLayout({
   children: React.ReactNode;
 }) {
   // Someone who is already logged in does not need these pages.
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
   if (session) redirect("/");
 
   return (

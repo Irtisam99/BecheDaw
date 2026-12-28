@@ -1,6 +1,6 @@
 import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import type { auth } from "./auth";
+import type { Auth } from "./auth";
 
 // A normal fetch, but it gives back an error instead of crashing
 // when there is no internet.
@@ -19,7 +19,7 @@ const safeFetch: typeof fetch = async (input, init) => {
 export const authClient = createAuthClient({
   fetchOptions: { customFetchImpl: safeFetch },
   plugins: [
-    inferAdditionalFields<typeof auth>(), // lets TypeScript know role and sellerStatus
+    inferAdditionalFields<Auth>(), // lets TypeScript know role and sellerStatus
     jwtClient(), // adds authClient.token() for calling our Express server
   ],
 });

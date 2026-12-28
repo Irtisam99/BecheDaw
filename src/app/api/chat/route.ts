@@ -1,6 +1,6 @@
 import { askGemini } from "@/lib/ai/ask-gemini";
 import { isTooFast } from "@/lib/ai/rate-limit";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import type { ChatMessage } from "@/lib/types";
 
 export const maxDuration = 60; // seconds that Vercel may wait for the answer
@@ -29,6 +29,7 @@ function readMessages(body: { messages?: unknown } | null): ChatMessage[] {
 // This way the Gemini key stays secret on the server.
 export async function POST(request: Request) {
   try {
+    const auth = await getAuth();
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session && process.env.CHATBOT_REQUIRE_AUTH !== "false") {
       return sendError("Log in to use the assistant.", 401);

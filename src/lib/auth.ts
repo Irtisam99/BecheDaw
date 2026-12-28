@@ -8,7 +8,7 @@ import { isStrongPassword } from "./validation";
 const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db("bechedaw");
 
-export const auth = betterAuth({
+const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   database: mongodbAdapter(db, { client }),
 
@@ -125,4 +125,13 @@ export const auth = betterAuth({
   ],
 });
 
-export type User = typeof auth.$Infer.Session.user;
+// Use this every time you need BetterAuth on the server.
+// If the database connection was closed, connect() opens it again.
+// If it is already open, connect() does nothing.
+export async function getAuth() {
+  await client.connect();
+  return auth;
+}
+
+export type Auth = typeof auth;
+export type User = Auth["$Infer"]["Session"]["user"];
