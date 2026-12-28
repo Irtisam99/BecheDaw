@@ -73,7 +73,7 @@ export type ListingCardData = Pick<
   | "category"
 >;
 
-export type PopularCategory = Category & { listingCount: number };
+export type CategoryWithCount = Category & { listingCount: number };
 
 export type Testimonial = {
   _id: string;
@@ -81,6 +81,26 @@ export type Testimonial = {
   comment: string;
   reviewer?: { name: string; profileImage?: string | null };
   listing?: { title: string };
+};
+
+// Everything on the page of one listing
+export type ListingDetails = Omit<ListingCardData, "category"> & {
+  status: "active" | "sold";
+  views: number;
+  createdAt: string;
+  category?: { _id: string; name: string };
+  seller: {
+    _id: string;
+    name: string;
+    profileImage?: string | null;
+    businessName?: string;
+    businessDescription?: string;
+    createdAt?: string;
+    rating: { average: number; count: number };
+    listingCount: number;
+  };
+  reviews: (Testimonial & { createdAt: string })[];
+  similar: ListingCardData[];
 };
 
 export type SavedListing = ListingCardData & { status: ListingStatus };
@@ -95,11 +115,14 @@ export type OrderStatus =
 
 export type Order = {
   _id: string;
+  listingId: string;
   amount: number;
   status: OrderStatus;
   paymentStatus: "unpaid" | "paid" | "failed" | "refunded";
   refundStatus?: "requested" | "approved" | "rejected";
   refundReason?: string;
+  shippingName?: string;
+  shippingPhone?: string;
   shippingAddress?: string;
   buyer?: Person;
   seller?: Person;

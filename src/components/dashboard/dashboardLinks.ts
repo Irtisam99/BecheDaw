@@ -39,6 +39,7 @@ const dashboardLinks = {
     { name: "My Listings", href: "/dashboard/seller/listings", icon: Package },
     { name: "My Sales", href: "/dashboard/seller/sales", icon: Truck },
     { name: "My Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
+    { name: "Wishlist", href: "/dashboard/seller/wishlist", icon: Heart },
     { name: "Income", href: "/dashboard/seller/income", icon: Banknote },
     { name: "Profile", href: "/dashboard/seller/profile", icon: UserRound },
   ],

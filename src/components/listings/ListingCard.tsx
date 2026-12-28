@@ -7,8 +7,13 @@ import { formatMoney } from "@/lib/format";
 import type { ListingCardData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+type ListingCardProps = {
+  listing: ListingCardData;
+  children?: React.ReactNode; // a button in the corner of the photo
+};
+
 // One product. "h-full" makes every card in a row the same height.
-export default function ListingCard({ listing }: { listing: ListingCardData }) {
+export default function ListingCard({ listing, children }: ListingCardProps) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/50">
       <div className="relative">
@@ -23,6 +28,8 @@ export default function ListingCard({ listing }: { listing: ListingCardData }) {
         <span className="absolute top-3 left-3 rounded-md bg-card px-2.5 py-1 text-sm font-medium">
           {getConditionName(listing.condition)}
         </span>
+
+        {children && <div className="absolute top-3 right-3">{children}</div>}
 
         {/* The price tag swings from its hole when you point at the card */}
         <p className="tag-left absolute right-0 -bottom-5 origin-left bg-marigold py-1.5 pr-4 pl-10 font-heading text-xl font-bold text-marigold-foreground transition-transform duration-300 [--tag-point:18px] group-hover:-rotate-4">

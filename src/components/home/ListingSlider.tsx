@@ -10,17 +10,24 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
+import SaveButton from "@/components/wishlist/SaveButton";
 import type { ListingCardData } from "@/lib/types";
+
+type ListingSliderProps = {
+  listings: ListingCardData[];
+  label?: string;
+  moreHref?: string; // where "See all listings" goes
+};
 
 export default function ListingSlider({
   listings,
-}: {
-  listings: ListingCardData[];
-}) {
+  label = "Featured listings",
+  moreHref = "/listings",
+}: ListingSliderProps) {
   return (
     <Reveal>
       <Carousel
-        aria-label="Featured listings"
+        aria-label={label}
         opts={{ align: "start", slidesToScroll: "auto" }}
       >
         <CarouselContent>
@@ -29,14 +36,16 @@ export default function ListingSlider({
               key={listing._id}
               className="basis-[85%] sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
             >
-              <ListingCard listing={listing} />
+              <ListingCard listing={listing}>
+                <SaveButton listing={listing} />
+              </ListingCard>
             </CarouselItem>
           ))}
         </CarouselContent>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <Link
-            href="/listings"
+            href={moreHref}
             className="group flex items-center gap-2 py-2 text-lg font-semibold text-primary"
           >
             See all listings

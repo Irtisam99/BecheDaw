@@ -2,11 +2,11 @@ import { EmptyMessage } from "@/components/dashboard/Messages";
 import LoadError from "@/components/shared/LoadError";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPublicData } from "@/lib/public-api";
-import type { PopularCategory } from "@/lib/types";
+import type { CategoryWithCount } from "@/lib/types";
 import CategorySlider from "./CategorySlider";
 
 export default async function PopularCategories() {
-  const categories = await getPublicData<PopularCategory[]>(
+  const categories = await getPublicData<CategoryWithCount[]>(
     "/categories/popular"
   );
 
