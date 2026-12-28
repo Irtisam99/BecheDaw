@@ -37,8 +37,14 @@ export const auth = betterAuth({
         input: false,
       },
       sellerStatus: {
-        type: ["pending", "approved", "rejected"],
+        type: ["pending", "approved", "rejected", "suspended"],
         required: false,
+        input: false,
+      },
+      isBanned: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
         input: false,
       },
     },
@@ -65,6 +71,23 @@ export const auth = betterAuth({
   },
 
   databaseHooks: {
+    session: {
+      create: {
+        // Runs on every login. A banned person cannot get a new session.
+        before: async (session, ctx) => {
+          const user = await ctx?.context.internalAdapter.findUserById(
+            session.userId
+          );
+          if (!user || !("isBanned" in user) || !user.isBanned) return;
+
+          // Google login happens on Google's page, so send them back to ours.
+          if (ctx?.path?.startsWith("/callback")) {
+            throw ctx.redirect("/login?error=banned");
+          }
+          throw new APIError("FORBIDDEN", { code: "banned", message: "Banned" });
+        },
+      },
+    },
     user: {
       create: {
         // Runs just before a new user is saved. We decide the role here,
