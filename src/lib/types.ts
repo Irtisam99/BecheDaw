@@ -73,6 +73,13 @@ export type ListingCardData = Pick<
   | "category"
 >;
 
+// One message in the chat with the assistant. Its answers can have items.
+export type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  listings?: ListingCardData[];
+};
+
 export type CategoryWithCount = Category & { listingCount: number };
 
 export type Testimonial = {
