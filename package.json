@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "make-admin": "node --env-file=.env scripts/make-admin.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
