@@ -8,6 +8,16 @@ const getSession = cache(async () =>
   auth.api.getSession({ headers: await headers() })
 );
 
+// For a page that every logged in person can open.
+// A visitor logs in first, and then comes back to "path".
+export async function requireLogin(path: string) {
+  const session = await getSession();
+  if (!session) redirect(`/login?next=${encodeURIComponent(path)}`);
+
+  const user: User = session.user;
+  return user;
+}
+
 // Put this in a dashboard layout. It only lets one role in.
 // Our Express server checks the role again for every request.
 export async function requireRole(role: "user" | "seller" | "admin") {

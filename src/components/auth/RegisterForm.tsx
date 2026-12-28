@@ -18,7 +18,12 @@ import PhotoPicker from "./PhotoPicker";
 import RegisterPanel from "./RegisterPanel";
 import RoleSelect, { type Role } from "./RoleSelect";
 
-export default function RegisterForm({ initialRole }: { initialRole: Role }) {
+type RegisterFormProps = {
+  initialRole: Role;
+  next: string; // the page that opens after the account is made
+};
+
+export default function RegisterForm({ initialRole, next }: RegisterFormProps) {
   const router = useRouter();
   const [role, setRole] = useState<Role>(initialRole);
   const [photo, setPhoto] = useState<File | null>(null);
@@ -91,7 +96,7 @@ export default function RegisterForm({ initialRole }: { initialRole: Role }) {
         ? "Account created. You can sell after an admin approves you."
         : "Account created. Happy shopping!"
     );
-    router.push("/");
+    router.push(next);
   };
 
   // Google does not know the role, so we send it along with "additionalData".
@@ -100,7 +105,7 @@ export default function RegisterForm({ initialRole }: { initialRole: Role }) {
     setIsLoading(true);
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: next,
       errorCallbackURL: "/login",
       additionalData: { role },
     });
@@ -166,7 +171,7 @@ export default function RegisterForm({ initialRole }: { initialRole: Role }) {
       <p className="mt-6 text-center text-muted-foreground">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           Login

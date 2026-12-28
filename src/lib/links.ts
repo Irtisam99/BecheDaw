@@ -27,6 +27,18 @@ export function getSellHref(role?: string | null) {
   return "/register?role=seller"; // a visitor: "Sell" is pre-selected there
 }
 
+// Where one person finds the things they bought
+export const getOrdersHref = (role?: string | null) =>
+  role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
+
+// After login we open the page in "?next=". Anyone can write an address there,
+// so we only accept a page of our own website.
+export function getSafeNext(next: unknown) {
+  if (typeof next !== "string") return "/";
+  const isOurs = /^\/(?![/\\])/.test(next); // one slash at the start, not two
+  return isOurs ? next : "/";
+}
+
 // The links in the menu under the profile photo, for each role.
 const userMenuLinks = {
   user: [

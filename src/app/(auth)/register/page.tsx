@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import RegisterForm from "@/components/auth/RegisterForm";
+import { getSafeNext } from "@/lib/links";
 
 export const metadata: Metadata = { title: "Register | Bechedaw" };
 
@@ -7,7 +8,12 @@ export const metadata: Metadata = { title: "Register | Bechedaw" };
 export default async function RegisterPage({
   searchParams,
 }: PageProps<"/register">) {
-  const { role } = await searchParams;
+  const { role, next } = await searchParams;
 
-  return <RegisterForm initialRole={role === "seller" ? "seller" : "user"} />;
+  return (
+    <RegisterForm
+      initialRole={role === "seller" ? "seller" : "user"}
+      next={getSafeNext(next)}
+    />
+  );
 }

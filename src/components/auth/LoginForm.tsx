@@ -14,8 +14,12 @@ import FormMessage from "./FormMessage";
 import LoginPanel from "./LoginPanel";
 import PasswordField from "./PasswordField";
 
-// "googleError" is filled when Google login fails and sends the visitor back.
-export default function LoginForm({ googleError }: { googleError: string }) {
+type LoginFormProps = {
+  googleError: string; // filled when Google login fails and sends the visitor back
+  next: string; // the page that opens after login
+};
+
+export default function LoginForm({ googleError, next }: LoginFormProps) {
   const router = useRouter();
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -61,7 +65,7 @@ export default function LoginForm({ googleError }: { googleError: string }) {
     }
 
     toast.success(`Welcome back, ${data.user.name}`);
-    router.push("/");
+    router.push(next);
   };
 
   // Opens Google's page. Google sends the visitor back to callbackURL.
@@ -70,7 +74,7 @@ export default function LoginForm({ googleError }: { googleError: string }) {
     setIsLoading(true);
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: next,
       errorCallbackURL: "/login",
     });
 
@@ -111,7 +115,7 @@ export default function LoginForm({ googleError }: { googleError: string }) {
       <p className="mt-6 text-center text-muted-foreground">
         New to Bechedaw?{" "}
         <Link
-          href="/register"
+          href={next === "/" ? "/register" : `/register?next=${encodeURIComponent(next)}`}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           Create an account
