@@ -63,6 +63,11 @@ export function validateRegister(values: {
   return errors;
 }
 
+// The payment company only accepts payments between these two amounts,
+// so an item outside of them could never be bought. The server checks it too.
+const MIN_PRICE = 10;
+const MAX_PRICE = 500_000;
+
 export function validateListing(values: {
   photos: number;
   title: string;
@@ -84,8 +89,10 @@ export function validateListing(values: {
   if (!values.hasCategory) errors.categoryId = "Choose a category";
   if (!values.condition) errors.condition = "Choose a condition";
   if (!Number(values.price)) errors.price = "Enter a price";
-  else if (Number(values.price) > 10_000_000) {
-    errors.price = "The price is too high";
+  else if (Number(values.price) < MIN_PRICE) {
+    errors.price = "The lowest price is ৳10";
+  } else if (Number(values.price) > MAX_PRICE) {
+    errors.price = "The highest price is ৳5,00,000";
   }
   if (values.location.trim().length < 3) {
     errors.location = "Enter an area and a city";
