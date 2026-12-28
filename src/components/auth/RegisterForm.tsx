@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
+import { getAuthError } from "@/lib/auth-errors";
+import { uploadPhoto } from "@/lib/upload";
 import { type FormErrors, validateRegister } from "@/lib/validation";
 import AuthShell from "./AuthShell";
 import { GoogleButton, SubmitButton } from "./FormButtons";
@@ -14,6 +19,7 @@ import RegisterPanel from "./RegisterPanel";
 import RoleSelect, { type Role } from "./RoleSelect";
 
 export default function RegisterForm({ initialRole }: { initialRole: Role }) {
+  const router = useRouter();
   const [role, setRole] = useState<Role>(initialRole);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
@@ -37,6 +43,12 @@ export default function RegisterForm({ initialRole }: { initialRole: Role }) {
     setErrors({ ...errors, photo: "" });
   };
 
+  const showError = (text: string) => {
+    setMessage(text);
+    toast.error("Registration failed");
+    setIsLoading(false);
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
@@ -46,21 +58,54 @@ export default function RegisterForm({ initialRole }: { initialRole: Role }) {
 
     // Stop here if something is wrong, and move to the first wrong field.
     const firstError = Object.keys(newErrors)[0];
-    if (firstError) {
+    if (firstError || !photo) {
       document.getElementsByName(firstError)[0]?.focus();
       return;
     }
 
     setIsLoading(true);
-    // TODO: 1. upload "photo" and get its link.
-    // TODO: 2. register with BetterAuth, using values, the photo link and role.
-    setMessage("Registration is not connected yet.");
-    setIsLoading(false);
+
+    // 1. Upload the photo and get its link.
+    const upload = await uploadPhoto(photo);
+    if (upload.error) {
+      showError(upload.error);
+      return;
+    }
+
+    // 2. Create the account. BetterAuth also logs the visitor in.
+    const newUser = {
+      name: values.name.trim(),
+      email: values.email.trim(),
+      password: values.password,
+      image: upload.url,
+      role,
+    };
+    const { error } = await authClient.signUp.email(newUser);
+    if (error) {
+      showError(getAuthError(error));
+      return;
+    }
+
+    toast.success(
+      role === "seller"
+        ? "Account created. You can sell after an admin approves you."
+        : "Account created. Happy shopping!"
+    );
+    router.push("/");
   };
 
-  const handleGoogle = () => {
-    // TODO: register with Google here.
-    setMessage("Google sign up is not connected yet.");
+  // Google does not know the role, so we send it along with "additionalData".
+  const handleGoogle = async () => {
+    setMessage("");
+    setIsLoading(true);
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/",
+      errorCallbackURL: "/login",
+      additionalData: { role },
+    });
+
+    if (error) showError(getAuthError(error));
   };
 
   return (

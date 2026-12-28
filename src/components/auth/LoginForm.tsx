@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
+import { getAuthError } from "@/lib/auth-errors";
 import { type FormErrors, validateLogin } from "@/lib/validation";
 import AuthShell from "./AuthShell";
 import { GoogleButton, SubmitButton } from "./FormButtons";
@@ -10,10 +14,12 @@ import FormMessage from "./FormMessage";
 import LoginPanel from "./LoginPanel";
 import PasswordField from "./PasswordField";
 
-export default function LoginForm() {
+// "googleError" is filled when Google login fails and sends the visitor back.
+export default function LoginForm({ googleError }: { googleError: string }) {
+  const router = useRouter();
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(googleError);
   const [isLoading, setIsLoading] = useState(false);
 
   // Save what was typed and remove the old error of that field.
@@ -21,6 +27,12 @@ export default function LoginForm() {
     const { name, value } = event.target;
     setValues({ ...values, [name]: value });
     setErrors({ ...errors, [name]: "" });
+  };
+
+  const showError = (text: string) => {
+    setMessage(text);
+    toast.error("Login failed");
+    setIsLoading(false);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -38,14 +50,31 @@ export default function LoginForm() {
     }
 
     setIsLoading(true);
-    // TODO: log in with BetterAuth here, using values.email and values.password.
-    setMessage("Login is not connected yet.");
-    setIsLoading(false);
+    const { data, error } = await authClient.signIn.email({
+      email: values.email.trim(),
+      password: values.password,
+    });
+
+    if (error) {
+      showError(getAuthError(error));
+      return;
+    }
+
+    toast.success(`Welcome back, ${data.user.name}`);
+    router.push("/");
   };
 
-  const handleGoogle = () => {
-    // TODO: log in with Google here.
-    setMessage("Google login is not connected yet.");
+  // Opens Google's page. Google sends the visitor back to callbackURL.
+  const handleGoogle = async () => {
+    setMessage("");
+    setIsLoading(true);
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/",
+      errorCallbackURL: "/login",
+    });
+
+    if (error) showError(getAuthError(error));
   };
 
   return (
