@@ -51,7 +51,7 @@ export default function PhotoPicker({
         <span>
           <span className="block font-medium">Profile photo</span>
           <span className="block text-sm text-muted-foreground">
-            {preview ? "Change photo" : "Add a photo, up to 5 MB"}
+            {preview ? "Change photo" : "Add a photo, up to 4 MB"}
           </span>
         </span>
       </label>
