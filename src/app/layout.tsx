@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hind_Siliguri } from "next/font/google";
+import Chatbot from "@/components/chatbot/Chatbot";
 import ThemeProvider from "@/components/layout/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -33,6 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           {children}
+          {/* On every page. Without a login only when .env says "false". */}
+          <Chatbot needsLogin={process.env.CHATBOT_REQUIRE_AUTH !== "false"} />
           <Toaster position="top-center" />
         </ThemeProvider>
       </body>
