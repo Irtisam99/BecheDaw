@@ -72,7 +72,7 @@ Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, Motion, Better
 
 ## Run it on your computer
 
-You need Node.js 22 or newer, and the [server](https://github.com/Irtisam99/BecheDaw-Server) must be running.
+You need Node.js 24, and the [server](https://github.com/Irtisam99/BecheDaw-Server) must be running.
 
 1. Install the packages: `npm install`
 2. Make a `.env` file in this folder:
