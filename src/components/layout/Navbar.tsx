@@ -4,16 +4,20 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import NavLinks from "./NavLinks";
 import SearchBar from "./SearchBar";
 import ThemeToggle from "./ThemeToggle";
+import UserMenu from "./UserMenu";
 
 export default function Navbar() {
   const [showLinks, setShowLinks] = useState(true);
   const { scrollY } = useScroll();
+  // "session" is filled when someone is logged in. "isPending" means still checking.
+  const { data: session, isPending } = authClient.useSession();
 
   // Hide the links when scrolling down, show them when scrolling up.
   useMotionValueEvent(scrollY, "change", (current) => {
@@ -31,9 +35,9 @@ export default function Navbar() {
             showLinks && "lg:border-transparent"
           )}
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-3 sm:gap-x-8 px-4 py-3 sm:px-6">
             <div className="text-primary">
-              <Logo />
+              <Logo short={Boolean(session)} />
             </div>
 
             {/* On mobile the search bar moves to its own row */}
@@ -41,27 +45,30 @@ export default function Navbar() {
               <SearchBar />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <ThemeToggle />
-              <Link
-                href="/login"
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "hidden h-11 px-5 text-base lg:flex"
-                )}
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className={cn(
-                  buttonVariants(),
-                  "hidden h-11 px-5 text-base lg:flex"
-                )}
-              >
-                Register
-              </Link>
-              <MobileMenu />
+              {session && <UserMenu user={session.user} />}
+              {!session && (
+                // Invisible while checking, so the buttons do not flash
+                <div className={cn("hidden gap-2 lg:flex", isPending && "invisible")}>
+                  <Link
+                    href="/login"
+                    className={cn(
+                      buttonVariants({ variant: "ghost" }),
+                      "h-11 px-5 text-base"
+                    )}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    className={cn(buttonVariants(), "h-11 px-5 text-base")}
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
+              <MobileMenu role={session?.user.role} />
             </div>
           </div>
         </div>
@@ -73,7 +80,7 @@ export default function Navbar() {
           onFocus={() => setShowLinks(true)}
           className="absolute inset-x-0 top-full hidden border-b bg-card lg:block"
         >
-          <NavLinks />
+          <NavLinks role={session?.user.role} />
         </motion.div>
       </header>
 

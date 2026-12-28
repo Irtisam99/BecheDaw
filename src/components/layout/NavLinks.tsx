@@ -4,11 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { isActiveLink, navLinks, sellLink } from "@/lib/links";
+import { getSellHref, isActiveLink, navLinks } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
+type NavLinksProps = { role?: string | null }; // empty for visitors
+
 // The row of links under the search bar (desktop only)
-export default function NavLinks() {
+export default function NavLinks({ role }: NavLinksProps) {
   const pathname = usePathname();
 
   return (
@@ -47,10 +49,10 @@ export default function NavLinks() {
       })}
 
       <Link
-        href={sellLink.href}
+        href={getSellHref(role)}
         className="group ml-auto flex items-center gap-2 py-2 font-semibold text-primary"
       >
-        {sellLink.name}
+        Start selling
         <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
       </Link>
     </nav>

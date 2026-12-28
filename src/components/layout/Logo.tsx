@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
+import { cn } from "@/lib/utils";
 
 // The logo is a letter "b" shaped like a price tag.
 // The round part of the "b" is the hole in the tag.
-export default function Logo() {
+// "short" hides ".com" on phones, to save space.
+export default function Logo({ short = false }: { short?: boolean }) {
   return (
     <motion.div whileHover="swing">
       <Link
@@ -27,7 +29,8 @@ export default function Logo() {
           />
         </motion.svg>
         <span>
-          Bechedaw<span className="opacity-70">.com</span>
+          Bechedaw
+          <span className={cn("opacity-70", short && "max-sm:hidden")}>.com</span>
         </span>
       </Link>
     </motion.div>

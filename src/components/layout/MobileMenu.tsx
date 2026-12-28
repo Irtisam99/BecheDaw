@@ -12,11 +12,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { isActiveLink, navLinks, sellLink } from "@/lib/links";
+import { getSellHref, isActiveLink, navLinks } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
+type MobileMenuProps = { role?: string | null }; // empty for visitors
+
 // The hamburger button and the panel it opens (phones and tablets)
-export default function MobileMenu() {
+export default function MobileMenu({ role }: MobileMenuProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const closeMenu = () => setIsOpen(false);
@@ -61,30 +63,33 @@ export default function MobileMenu() {
             );
           })}
           <Link
-            href={sellLink.href}
+            href={getSellHref(role)}
             onClick={closeMenu}
             className="rounded-lg px-4 py-3 text-base font-semibold text-primary hover:bg-muted"
           >
-            {sellLink.name}
+            Start selling
           </Link>
         </nav>
 
-        <div className="mt-auto grid gap-2 p-4">
-          <Link
-            href="/login"
-            onClick={closeMenu}
-            className={cn(buttonVariants({ variant: "outline" }), "h-11 text-base")}
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            onClick={closeMenu}
-            className={cn(buttonVariants(), "h-11 text-base")}
-          >
-            Register
-          </Link>
-        </div>
+        {/* Logged in people use the menu under their photo instead */}
+        {!role && (
+          <div className="mt-auto grid gap-2 p-4">
+            <Link
+              href="/login"
+              onClick={closeMenu}
+              className={cn(buttonVariants({ variant: "outline" }), "h-11 text-base")}
+            >
+              Login
+            </Link>
+            <Link
+              href="/register"
+              onClick={closeMenu}
+              className={cn(buttonVariants(), "h-11 text-base")}
+            >
+              Register
+            </Link>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
