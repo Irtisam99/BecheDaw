@@ -12,13 +12,10 @@ Buying used things in social media groups is risky: nobody checks the sellers, s
 - **Live API:** https://bechedaw-server-one.vercel.app
 - **Server repository:** https://github.com/Irtisam99/BecheDaw-Server
 
-## Test logins
+## Try it
 
-| Role   | Email           | Password           |
-| ------ | --------------- | ------------------ |
-| Admin  | ADD_ADMIN_EMAIL | ADD_ADMIN_PASSWORD |
-| Seller | ADD_SELLER_EMAIL | ADD_SELLER_PASSWORD |
-| Buyer  | ADD_BUYER_EMAIL | ADD_BUYER_PASSWORD |
+- **Buyer or seller:** make an account on the [register page](https://bechedaw-red.vercel.app/register). An admin has to approve new sellers before they can sell.
+- **Admin:** the login is shared privately with the assignment.
 
 The payment page is the SSLCommerz sandbox, so no real money is used. Test card: `4111 1111 1111 1111`, any future date, CVV `111`, OTP `111111`.
 
