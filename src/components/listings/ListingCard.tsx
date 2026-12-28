@@ -2,16 +2,10 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import Photo from "@/components/shared/Photo";
 import { buttonVariants } from "@/components/ui/button";
+import { getConditionName } from "@/lib/conditions";
 import { formatMoney } from "@/lib/format";
 import type { ListingCardData } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const conditionNames: Record<string, string> = {
-  new: "New",
-  "like-new": "Like new",
-  used: "Used",
-  refurbished: "Refurbished",
-};
 
 // One product. "h-full" makes every card in a row the same height.
 export default function ListingCard({ listing }: { listing: ListingCardData }) {
@@ -27,7 +21,7 @@ export default function ListingCard({ listing }: { listing: ListingCardData }) {
           />
         </div>
         <span className="absolute top-3 left-3 rounded-md bg-card px-2.5 py-1 text-sm font-medium">
-          {conditionNames[listing.condition] ?? listing.condition}
+          {getConditionName(listing.condition)}
         </span>
 
         {/* The price tag swings from its hole when you point at the card */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorMessage } from "@/components/dashboard/Messages";
+import DetailList from "@/components/dashboard/DetailList";
 import PersonCell from "@/components/dashboard/PersonCell";
 import StatusTag from "@/components/dashboard/StatusTag";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -8,7 +9,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useApi } from "@/hooks/useApi";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { AccountDetails } from "@/lib/types";
-import DetailList from "./DetailList";
 
 type AccountSheetProps = {
   accountId: string;

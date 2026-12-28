@@ -1,5 +1,6 @@
 "use client";
 
+import DetailList from "@/components/dashboard/DetailList";
 import StatusTag from "@/components/dashboard/StatusTag";
 import Thumb from "@/components/dashboard/Thumb";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -7,7 +8,6 @@ import type { useAction } from "@/hooks/useAction";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import DecisionButtons from "./DecisionButtons";
-import DetailList from "./DetailList";
 
 type OrderSheetProps = {
   order?: Order;

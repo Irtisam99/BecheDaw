@@ -56,6 +56,7 @@ export type Listing = {
   views: number;
   seller?: Person;
   category?: { name: string };
+  categoryId: string;
   createdAt: string;
 };
 
@@ -82,19 +83,45 @@ export type Testimonial = {
   listing?: { title: string };
 };
 
+export type SavedListing = ListingCardData & { status: ListingStatus };
+
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "refunded";
+
 export type Order = {
   _id: string;
   amount: number;
-  status: string;
-  paymentStatus: string;
+  status: OrderStatus;
+  paymentStatus: "unpaid" | "paid" | "failed" | "refunded";
   refundStatus?: "requested" | "approved" | "rejected";
   refundReason?: string;
   shippingAddress?: string;
   buyer?: Person;
   seller?: Person;
   listing?: { title: string; images?: string[] };
+  review?: { rating: number; comment: string; createdAt: string };
   createdAt: string;
+  shippedAt?: string;
+  deliveredAt?: string;
 };
+
+// The order details page shows more than a table row.
+export type OrderDetails = Omit<Order, "seller" | "buyer" | "listing"> & {
+  buyer?: Person & { phone?: string };
+  seller?: Person & { phone?: string; businessName?: string };
+  listing?: Pick<
+    Listing,
+    "title" | "images" | "description" | "condition" | "location"
+  >;
+  payment?: { transactionId: string; method: string; createdAt: string };
+};
+
+export type Sale = Omit<Order, "buyer"> & { buyer?: Person & { phone?: string } };
 
 export type Payment = {
   _id: string;
@@ -105,6 +132,7 @@ export type Payment = {
   status: "pending" | "paid" | "failed" | "refunded";
   buyer?: Person;
   seller?: Person;
+  listing?: { title: string };
   createdAt: string;
 };
 
@@ -114,7 +142,14 @@ export type Review = {
   comment: string;
   reviewer?: Person;
   seller?: Person;
-  listing?: { title: string };
+  listing?: { title: string; images?: string[] };
+  createdAt: string;
+};
+
+export type Notification = {
+  _id: string;
+  message: string;
+  isRead: boolean;
   createdAt: string;
 };
 
@@ -158,4 +193,26 @@ export type AdminStats = {
     revenue: number;
     listings: number;
   }[];
+};
+
+export type SellerStats = {
+  listingStatuses: Partial<Record<ListingStatus, number>>;
+  orderStatuses: Partial<Record<OrderStatus, number>>;
+  totals: { listings: number; orders: number; revenue: number };
+  waiting: { toShip: number; refunds: number; rejected: number };
+  rating: { average: number; count: number };
+  monthly: { month: string; orders: number; revenue: number }[];
+  popularListings: Pick<
+    Listing,
+    "_id" | "title" | "images" | "price" | "views"
+  >[];
+  recentOrders: Order[];
+};
+
+export type BuyerStats = {
+  totals: { orders: number; spent: number; wishlist: number; reviews: number };
+  waiting: { onTheWay: number; toReview: number };
+  monthly: { month: string; spent: number }[];
+  recentOrders: Order[];
+  recentReviews: Review[];
 };

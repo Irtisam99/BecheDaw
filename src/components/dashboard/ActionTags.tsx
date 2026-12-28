@@ -3,43 +3,20 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import type { AdminStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-// Big price tags for things only an admin can finish.
-// A tag is marigold when something is waiting, and grey when it is done.
-export default function WaitingTags({
-  waiting,
-}: {
-  waiting: AdminStats["waiting"];
-}) {
-  const tags = [
-    {
-      name: "Listings to review",
-      count: waiting.listings,
-      href: "/dashboard/admin/listings?status=pending",
-    },
-    {
-      name: "Seller applications",
-      count: waiting.applications,
-      href: "/dashboard/admin/sellers?view=applications",
-    },
-    {
-      name: "New sellers",
-      count: waiting.sellers,
-      href: "/dashboard/admin/sellers?status=pending",
-    },
-    {
-      name: "Refund requests",
-      count: waiting.refunds,
-      href: "/dashboard/admin/orders?refund=requested",
-    },
-  ];
+type ActionTagsProps = {
+  title: string;
+  tags: { name: string; count: number; href: string }[];
+};
 
+// Big price tags for things that need this person.
+// A tag is marigold when something is waiting, and grey when it is done.
+export default function ActionTags({ title, tags }: ActionTagsProps) {
   return (
     <section>
-      <h2 className="font-heading text-xl font-bold">Waiting for you</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <h2 className="font-heading text-xl font-bold">{title}</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
         {tags.map((tag, index) => (
           <motion.div
             key={tag.name}

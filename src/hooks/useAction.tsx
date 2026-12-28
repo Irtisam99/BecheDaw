@@ -19,7 +19,12 @@ type Action = {
   success: string; // the toast after it worked
 };
 
-type Question = Action & { title: string; text: string; button: string };
+type Question = Action & {
+  title: string;
+  text: string;
+  button: string;
+  isSafe?: boolean; // a normal button instead of a red one
+};
 
 // For buttons that change something on the server.
 //   run(...)  does it immediately
@@ -63,7 +68,7 @@ export function useAction(onDone: () => void) {
             Cancel
           </AlertDialogCancel>
           <Button
-            variant="destructive"
+            variant={question?.isSafe ? "default" : "destructive"}
             disabled={isBusy}
             onClick={() => question && run(question)}
             className="h-11 px-5 text-base"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -19,12 +19,20 @@ export default function FilterTabs<T extends string>({
   onChange,
 }: FilterTabsProps<T>) {
   const id = useId();
+  const row = useRef<HTMLDivElement>(null);
+
+  // On a phone the chosen button can be outside of the screen. Scroll to it.
+  useEffect(() => {
+    const chosen = row.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+    row.current?.scrollTo({ left: (chosen?.offsetLeft ?? 0) - 48 });
+  }, [value]);
 
   return (
     <div
+      ref={row}
       role="group"
       aria-label={label}
-      className="flex w-fit max-w-full gap-1 overflow-x-auto [scrollbar-width:none] rounded-lg bg-muted p-1"
+      className="relative flex w-fit max-w-full gap-1 overflow-x-auto [scrollbar-width:none] rounded-lg bg-muted p-1"
     >
       {options.map((option) => {
         const selected = option.value === value;

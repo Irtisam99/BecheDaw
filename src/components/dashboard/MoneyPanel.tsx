@@ -1,24 +1,27 @@
 "use client";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import CountUp from "@/components/dashboard/CountUp";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { formatMoney, formatMonth, formatShort } from "@/lib/format";
-import type { AdminStats } from "@/lib/types";
+import CountUp from "./CountUp";
 
-const config = { revenue: { label: "Revenue", color: "var(--marigold)" } };
+const config = { amount: { label: "Amount", color: "var(--marigold)" } };
 
-type RevenuePanelProps = { total: number; monthly: AdminStats["monthly"] };
+type MoneyPanelProps = {
+  title: string;
+  total: number;
+  monthly: { month: string; amount: number }[];
+};
 
-// Total revenue, with a line for the last 6 months
-export default function RevenuePanel({ total, monthly }: RevenuePanelProps) {
+// One big amount of money, with a line for the last 6 months
+export default function MoneyPanel({ title, total, monthly }: MoneyPanelProps) {
   return (
     <section className="flex h-full flex-col rounded-xl bg-brand p-5 text-brand-foreground sm:p-6">
-      <h2 className="text-brand-foreground/80">Total revenue</h2>
+      <h2 className="text-brand-foreground/80">{title}</h2>
       <p className="mt-1 font-heading text-4xl font-bold sm:text-5xl">
         <CountUp value={total} format={formatMoney} />
       </p>
@@ -52,11 +55,11 @@ export default function RevenuePanel({ total, monthly }: RevenuePanelProps) {
             }
           />
           <Area
-            dataKey="revenue"
+            dataKey="amount"
             type="monotone"
-            stroke="var(--color-revenue)"
+            stroke="var(--color-amount)"
             strokeWidth={2}
-            fill="var(--color-revenue)"
+            fill="var(--color-amount)"
             fillOpacity={0.12}
             activeDot={{ r: 5, stroke: "var(--brand)", strokeWidth: 2 }}
           />

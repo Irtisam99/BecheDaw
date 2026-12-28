@@ -1,19 +1,18 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
 import { Package, ShoppingBag, Store, Users } from "lucide-react";
-import CountUp from "@/components/dashboard/CountUp";
+import ActionTags from "@/components/dashboard/ActionTags";
+import BarList from "@/components/dashboard/BarList";
 import { ErrorMessage } from "@/components/dashboard/Messages";
+import MoneyPanel from "@/components/dashboard/MoneyPanel";
+import Panel from "@/components/dashboard/Panel";
 import PersonCell from "@/components/dashboard/PersonCell";
+import StatCard from "@/components/dashboard/StatCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApi } from "@/hooks/useApi";
 import { formatMoney } from "@/lib/format";
 import type { AdminStats } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import ActivityChart from "./ActivityChart";
-import BarList from "./BarList";
-import RevenuePanel from "./RevenuePanel";
-import WaitingTags from "./WaitingTags";
 
 export default function Overview() {
   const { data, error, reload } = useApi<AdminStats>("/stats/admin");
@@ -27,7 +26,14 @@ export default function Overview() {
     <div className="space-y-6">
       <div className="grid gap-4 xl:grid-cols-5">
         <div className="xl:col-span-3">
-          <RevenuePanel total={totals.revenue} monthly={data.monthly} />
+          <MoneyPanel
+            title="Total revenue"
+            total={totals.revenue}
+            monthly={data.monthly.map(({ month, revenue }) => ({
+              month,
+              amount: revenue,
+            }))}
+          />
         </div>
         <div className="grid grid-cols-2 gap-4 xl:col-span-2">
           <StatCard
@@ -57,7 +63,31 @@ export default function Overview() {
         </div>
       </div>
 
-      <WaitingTags waiting={data.waiting} />
+      <ActionTags
+        title="Waiting for you"
+        tags={[
+          {
+            name: "Listings to review",
+            count: data.waiting.listings,
+            href: "/dashboard/admin/listings?status=pending",
+          },
+          {
+            name: "Seller applications",
+            count: data.waiting.applications,
+            href: "/dashboard/admin/sellers?view=applications",
+          },
+          {
+            name: "New sellers",
+            count: data.waiting.sellers,
+            href: "/dashboard/admin/sellers?status=pending",
+          },
+          {
+            name: "Refund requests",
+            count: data.waiting.refunds,
+            href: "/dashboard/admin/orders?refund=requested",
+          },
+        ]}
+      />
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Panel title="Listings and orders by month" className="xl:col-span-2">
@@ -120,43 +150,6 @@ export default function Overview() {
         </Panel>
       </div>
     </div>
-  );
-}
-
-type StatCardProps = {
-  icon: LucideIcon;
-  name: string;
-  value: number;
-  detail: string;
-};
-
-function StatCard({ icon: Icon, name, value, detail }: StatCardProps) {
-  return (
-    <div className="flex flex-col rounded-xl border bg-card p-4 sm:p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-muted-foreground">{name}</h2>
-        <Icon className="size-5 text-primary" />
-      </div>
-      <p className="mt-2 font-heading text-4xl font-bold">
-        <CountUp value={value} />
-      </p>
-      <p className="mt-auto pt-2 text-sm text-muted-foreground">{detail}</p>
-    </div>
-  );
-}
-
-type PanelProps = {
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-};
-
-function Panel({ title, className, children }: PanelProps) {
-  return (
-    <section className={cn("min-w-0 rounded-xl border bg-card p-5", className)}>
-      <h2 className="font-heading text-xl font-bold">{title}</h2>
-      {children}
-    </section>
   );
 }
 

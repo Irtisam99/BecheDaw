@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { Camera } from "lucide-react";
+import Thumb from "@/components/dashboard/Thumb";
 import { cn } from "@/lib/utils";
 import { FieldError } from "./FormField";
 
@@ -42,7 +42,7 @@ export default function PhotoPicker({
           )}
         >
           {preview ? (
-            <Image src={preview} alt="" fill unoptimized className="object-cover" />
+            <Thumb src={preview} className="size-full rounded-full" />
           ) : (
             <Camera className="size-6" />
           )}

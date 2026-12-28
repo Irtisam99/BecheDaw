@@ -24,6 +24,7 @@ export default function Thumb({ src, className }: ThumbProps) {
           alt=""
           fill
           unoptimized
+          referrerPolicy="no-referrer" // Google photos need this
           onError={() => setBrokenSrc(src)}
           className="object-cover"
         />

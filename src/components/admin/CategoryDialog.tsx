@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/auth/FormButtons";
-import FormField, { FieldError } from "@/components/auth/FormField";
+import FormField from "@/components/auth/FormField";
 import FormMessage from "@/components/auth/FormMessage";
-import Thumb from "@/components/dashboard/Thumb";
+import ImageField from "@/components/auth/ImageField";
+import TextAreaField from "@/components/auth/TextAreaField";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { uploadPhoto } from "@/lib/upload";
@@ -35,10 +34,7 @@ export default function CategoryDialog({
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handlePhoto = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newPhoto = event.target.files?.[0];
-    if (!newPhoto) return;
-
+  const handlePhoto = (newPhoto: File) => {
     setPhoto(newPhoto);
     setPreview(URL.createObjectURL(newPhoto));
     setErrors({ ...errors, image: "" });
@@ -108,28 +104,13 @@ export default function CategoryDialog({
         </DialogTitle>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <div>
-            <label className="group relative block cursor-pointer rounded-xl outline-offset-2 outline-ring has-focus-visible:outline-2">
-              <input
-                type="file"
-                name="image"
-                accept="image/*"
-                onChange={handlePhoto}
-                className="sr-only"
-              />
-              {preview ? (
-                <Thumb src={preview} className="h-44 w-full rounded-xl" />
-              ) : (
-                <span className="grid h-44 w-full place-items-center rounded-xl border-2 border-dashed text-muted-foreground transition-colors group-hover:border-primary group-hover:text-primary">
-                  <ImagePlus className="size-8" />
-                </span>
-              )}
-              <span className="mt-2 block font-medium">
-                {preview ? "Change image" : "Add an image, up to 4 MB"}
-              </span>
-            </label>
-            <FieldError name="image" error={errors.image} />
-          </div>
+          <ImageField
+            name="image"
+            text="Add an image, up to 4 MB"
+            preview={preview}
+            error={errors.image}
+            onChange={handlePhoto}
+          />
 
           <FormField
             label="Name"
@@ -144,28 +125,19 @@ export default function CategoryDialog({
             error={errors.name}
           />
 
-          <div>
-            <label htmlFor="description" className="font-medium">
-              Description
-            </label>
-            <Textarea
-              id="description"
-              rows={3}
-              maxLength={300}
-              placeholder="Phones, laptops, cameras and more"
-              value={description}
-              onChange={(event) => {
-                setDescription(event.target.value);
-                setErrors({ ...errors, description: "" });
-              }}
-              aria-invalid={errors.description ? true : undefined}
-              aria-describedby={
-                errors.description ? "description-error" : undefined
-              }
-              className="mt-1.5 bg-card px-4 py-3 md:text-base"
-            />
-            <FieldError name="description" error={errors.description} />
-          </div>
+          <TextAreaField
+            label="Description"
+            name="description"
+            rows={3}
+            maxLength={300}
+            placeholder="Phones, laptops, cameras and more"
+            value={description}
+            onChange={(event) => {
+              setDescription(event.target.value);
+              setErrors({ ...errors, description: "" });
+            }}
+            error={errors.description}
+          />
 
           <FormMessage message={message} />
           <SubmitButton isLoading={isLoading} loadingText="Saving...">
